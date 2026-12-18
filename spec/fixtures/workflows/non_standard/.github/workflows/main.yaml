@@ -1,0 +1,47 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  pull_request_target:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@main
+      - uses: infrablocks/github-actions/asdf_install@v1
+      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@a4effe49ee8ee5b8b5091268c473a4628afb5651 # v1.245.0
+      - uses: actions/setup-node@v4
+      - run: echo "${{ github.event.pull_request.title }}"
+      - run: echo "$TOKEN"
+        continue-on-error: true
+        env:
+          TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: |
+          one
+          two
+          three
+          four
+  deploy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    environment: release
+    permissions: write-all
+    concurrency:
+      group: rel
+      cancel-in-progress: true
+    steps:
+      - run: ./go version:release

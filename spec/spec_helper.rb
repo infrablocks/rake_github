@@ -8,6 +8,8 @@ require 'bundler/setup'
 require 'rake'
 require 'support/shared_contexts/rake'
 require 'support/matchers'
+require 'support/workflow_facts'
+require 'support/fake_arbitre'
 
 require 'rake_github'
 

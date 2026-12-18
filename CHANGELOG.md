@@ -10,6 +10,14 @@ and this project adheres to
 
 ### Added
 
+* New `workflows:lint` task, defined via `RakeGithub.define_workflows_tasks`,
+  which lints the GitHub Actions workflows and the Dependabot configuration of
+  a repository against the InfraBlocks CI standard. It fetches a pinned
+  version of [arbitre](https://github.com/jdx/arbitre), runs it with the one
+  configuration this gem ships, and asserts the structural rules arbitre
+  cannot express (file names, workflow names, triggers, job names, runners,
+  job wiring and job-level concurrency) from `arbitre --export-facts`.
+
 * New `secrets` task group, defined via `RakeGithub.define_secrets_tasks`, for
   managing GitHub repository secrets. It exposes `provision`, `destroy` and
   `ensure` tasks. Each secret is written to the Actions secret store, and

@@ -1,0 +1,41 @@
+# The one arbitre configuration for every repository. The lint task passes it
+# with --config-file, so a repository cannot override it.
+profile: default
+
+# GITHUB_TOKEN is always defined. A repository which cannot avoid a registry
+# key ignores the finding where it reads the key:
+#   # arbitre ignore=undefined-property
+config-secrets:
+  - SLACK_BOT_TOKEN
+  - ENCRYPTION_PASSPHRASE
+
+rules:
+  # Third-party actions by commit SHA (the default policy), ours by tag. The
+  # lint task asserts that the tag is a major one.
+  unpinned-uses:
+    policies:
+      actions/*: ref-pin
+      infrablocks/*: ref-pin
+  missing-version-comment:
+    level: error
+  forbidden-uses:
+    allow:
+      - actions/checkout
+      - infrablocks/github-actions/asdf_install
+  dependabot-cooldown:
+    days: 7
+  dangerous-triggers:
+    pedantic: true
+  # Steps call the task runner and nothing more.
+  max-run-lines:
+    level: error
+    max: 3
+  # Allowed on notify and log-dump steps only, each of which says so:
+  #   # arbitre ignore=continue-on-error
+  continue-on-error:
+    level: error
+    steps: true
+  # Concurrency is set per job on purpose: a group for the whole workflow
+  # would cancel a job which publishes or creates cloud resources. The lint
+  # task asserts the job-level groups instead.
+  concurrency-limits: off
